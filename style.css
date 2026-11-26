@@ -500,14 +500,107 @@ a, button, .dock-item, .di-item, .menubar-apple, .menubar-menu, .menubar-icon, .
   box-shadow: 0 28px 80px 6px rgba(0,0,0,0.32), 0 0 0 0.5px rgba(0,0,0,0.22);
 }
 
-.window.minimized {
-  animation: windowMinimize var(--dur-slow) var(--ease-apple) both;
+/* ── GENIE EFFECT (Minimize) ── */
+.window.minimizing {
   pointer-events: none;
+  transform-origin: 50% 100%;
+  will-change: transform, clip-path, opacity;
+  animation: genieMinimize 0.65s cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
-@keyframes windowMinimize {
-  from { opacity: 1; transform: scale(1); }
-  to   { opacity: 0; transform: scale(0.5) translateY(40vh); }
+@keyframes genieMinimize {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.7) translateY(25vh);
+    clip-path: polygon(5% 0%, 95% 0%, 65% 100%, 35% 100%);
+  }
+  75% {
+    opacity: 0.6;
+    transform: scale(0.3) translateY(50vh);
+    clip-path: polygon(20% 0%, 80% 0%, 55% 100%, 45% 100%);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.08) translateY(65vh);
+    clip-path: polygon(44% 0%, 56% 0%, 52% 100%, 48% 100%);
+  }
+}
+
+/* Genie restore (from dock back to window) */
+.window.restoring {
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  will-change: transform, clip-path, opacity;
+  animation: genieRestore 0.5s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+@keyframes genieRestore {
+  0% {
+    opacity: 0;
+    transform: scale(0.08) translateY(65vh);
+    clip-path: polygon(44% 0%, 56% 0%, 52% 100%, 48% 100%);
+  }
+  30% {
+    opacity: 0.6;
+    transform: scale(0.3) translateY(40vh);
+    clip-path: polygon(20% 0%, 80% 0%, 55% 100%, 45% 100%);
+  }
+  65% {
+    opacity: 0.9;
+    transform: scale(0.7) translateY(15vh);
+    clip-path: polygon(5% 0%, 95% 0%, 65% 100%, 35% 100%);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+}
+
+/* ── CLOSE EFFECT (Tombol Merah) ── */
+.window.closing {
+  pointer-events: none;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: windowClose 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes windowClose {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* Window open animation (reused for restore from close) */
+.window.opening {
+  animation: windowOpen 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes windowOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Legacy fallback — keep class but redirect */
+.window.minimized {
+  pointer-events: none;
+  display: none;
 }
 
 .window.maximized {
@@ -1461,8 +1554,23 @@ a, button, .dock-item, .di-item, .menubar-apple, .menubar-menu, .menubar-icon, .
 }
 
 
-/* Neighbor magnification */
+/* ── DOCK MAGNIFICATION (Fisheye Effect) ── */
+/* Each icon gets a CSS custom property --dock-scale set by JS */
+.dock-item,
+.di-item {
+  --dock-scale: 1;
+  --dock-y: 0px;
+}
 
+.dock-item .dock-item-icon,
+.di-item .di-icon {
+  transform: scale(var(--dock-scale)) translateY(var(--dock-y));
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 260ms ease,
+              filter 260ms ease;
+}
+
+/* Fallback class-based magnification (keeps backward compat) */
 .dock-item.mag-1 .dock-item-icon {
   transform: scale(1.14) translateY(-3px);
 }
@@ -1626,10 +1734,9 @@ a, button, .dock-item, .di-item, .menubar-apple, .menubar-menu, .menubar-icon, .
   animation: diPopupIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
-/* Icon animation on hover */
+/* Icon animation on hover — uses fisheye vars when available */
 .dock-item:hover .dock-item-icon,
 .di-item:hover .di-icon {
-  transform: scale(1.26) translateY(-6px);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
   filter: brightness(1.12) saturate(1.1);
   animation: diIconGlow 0.6s ease;

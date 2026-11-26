@@ -11,15 +11,25 @@ const DATA = {
   bio: 'Computer Science student with end-to-end experience in Machine Learning, Deep Learning, and AI deployment from data labeling to intelligent application integration.',
 
   social: {
-    github:   'https://github.com/saturnsz',
+    github: 'https://github.com/saturnsz',
     linkedin: 'https://www.linkedin.com/in/adhyasta-adwaya-al-karim/',
-    email:    'mailto:adhyastawaya4@gmail.com',
-    spotify:  'https://open.spotify.com/playlist/6ZoCDAvQedZWIUV8cPZO7z',
-    streamlit:'https://share.streamlit.io/user/saturnsz',
-    cv:       'https://drive.google.com/file/d/1x4vTiaind01HicdHdRgDZPOl_5cIesuj/view?usp=sharing',
+    email: 'mailto:adhyastawaya4@gmail.com',
+    spotify: 'https://open.spotify.com/playlist/6ZoCDAvQedZWIUV8cPZO7z',
+    streamlit: 'https://share.streamlit.io/user/saturnsz',
+    cv: 'https://drive.google.com/file/d/1x4vTiaind01HicdHdRgDZPOl_5cIesuj/view?usp=sharing',
   },
 
   projects: [
+    {
+      id: 7,
+      title: 'Sistem Klasifikasi Wilayah Pemadaman Karhutla Kalimantan',
+      short: 'Gaussian Naive Bayes ML & spatial EDA on 24,414 NASA FIRMS hotspots.',
+      desc: 'An end-to-end Machine Learning and Data Science system for classifying forest and land fire (Karhutla) suppression priority across Kalimantan into DARURAT (Emergency) or AMAN (Safe) using a Gaussian Naive Bayes model trained on 24,414 NASA FIRMS (MODIS C6.1 NRT) satellite hotspot observations. Deployed on Vercel with interactive Leaflet spatial mapping, batch CSV classification, a full Exploratory Data Analysis (EDA) module, and an ongoing SINTA 4 (JUSIFOR) journal publication.',
+      tags: ['ml', 'web'],
+      tagsLabel: ['Machine Learning', 'Data Science', 'Python'],
+      thumb: 'project/gambar 7.png',
+      link: 'https://karhutla2026-app.vercel.app/',
+    },
     {
       id: 1,
       title: 'Intelligent Urgent Order Classification System',
@@ -153,15 +163,15 @@ const DATA = {
 function initClock() {
   const clock = document.getElementById('menubarClock');
   if (!clock) return;
-  const DAYS   = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
-  const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+  const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
   function tick() {
     const d = new Date();
-    const day   = DAYS[d.getDay()];
-    const date  = d.getDate();
+    const day = DAYS[d.getDay()];
+    const date = d.getDate();
     const month = MONTHS[d.getMonth()];
-    const hh = String(d.getHours()).padStart(2,'0');
-    const mm = String(d.getMinutes()).padStart(2,'0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
     if (window.innerWidth <= 640) {
       clock.textContent = `${hh}.${mm}`;
     } else {
@@ -401,43 +411,51 @@ function initWindows() {
     win.addEventListener('pointerdown', () => bringToFront(win), { passive: true });
 
     const titlebar = win.querySelector('.window-titlebar');
-    const closeId  = titlebar?.querySelector('.wc-close')?.id;
-    const minId    = titlebar?.querySelector('.wc-min')?.id;
-    const maxId    = titlebar?.querySelector('.wc-max')?.id;
+    const closeId = titlebar?.querySelector('.wc-close')?.id;
+    const minId = titlebar?.querySelector('.wc-min')?.id;
+    const maxId = titlebar?.querySelector('.wc-max')?.id;
 
-    // Close
+    // Close — macOS fade+scale effect
     const closeBtn = win.querySelector('.wc-close');
     if (closeBtn) {
       closeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        win.style.display = 'none';
-        win.classList.remove('open-mobile', 'focused');
-        // remove open & active dot from dock
-        const dockItem = document.querySelector(`.dock-item[data-window="${win.id}"]`);
-        if (dockItem) {
-          dockItem.classList.remove('open');
-          dockItem.classList.remove('active');
-        }
-        updateDiStatus();
-      });
-    }
-
-    // Minimize
-    const minBtn = win.querySelector('.wc-min');
-    if (minBtn) {
-      minBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        win.classList.add('minimized');
-        setTimeout(() => {
+        win.classList.add('closing');
+        win.addEventListener('animationend', function onCloseEnd() {
+          win.removeEventListener('animationend', onCloseEnd);
+          win.classList.remove('closing');
           win.style.display = 'none';
-          win.classList.remove('minimized', 'open-mobile', 'focused');
+          win.classList.remove('open-mobile', 'focused');
+          // remove open & active dot from dock
           const dockItem = document.querySelector(`.dock-item[data-window="${win.id}"]`);
           if (dockItem) {
             dockItem.classList.remove('open');
             dockItem.classList.remove('active');
           }
           updateDiStatus();
-        }, 500);
+        }, { once: true });
+      });
+    }
+
+    // Minimize — Genie effect (corong/funnel)
+    const minBtn = win.querySelector('.wc-min');
+    if (minBtn) {
+      minBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        win.classList.add('minimizing');
+        win.addEventListener('animationend', function onMinEnd() {
+          win.removeEventListener('animationend', onMinEnd);
+          win.classList.remove('minimizing');
+          win.style.display = 'none';
+          win.classList.remove('open-mobile', 'focused');
+          win.dataset.wasMinimized = 'true'; // mark for genie restore
+          const dockItem = document.querySelector(`.dock-item[data-window="${win.id}"]`);
+          if (dockItem) {
+            dockItem.classList.remove('open');
+            dockItem.classList.remove('active');
+          }
+          updateDiStatus();
+        }, { once: true });
       });
     }
 
@@ -449,9 +467,9 @@ function initWindows() {
         e.stopPropagation();
         if (win.classList.contains('maximized')) {
           win.classList.remove('maximized');
-          win.style.top    = prevStyle.top;
-          win.style.left   = prevStyle.left;
-          win.style.width  = prevStyle.width;
+          win.style.top = prevStyle.top;
+          win.style.left = prevStyle.left;
+          win.style.width = prevStyle.width;
           win.style.height = prevStyle.height;
         } else {
           prevStyle = { top: win.style.top, left: win.style.left, width: win.style.width, height: win.style.height };
@@ -481,7 +499,7 @@ function initWindows() {
         const x = Math.max(0, Math.min(window.innerWidth - win.offsetWidth, e.clientX - ox));
         const y = Math.max(0, Math.min(window.innerHeight - win.offsetHeight, e.clientY - oy));
         win.style.left = x + 'px';
-        win.style.top  = y + 'px';
+        win.style.top = y + 'px';
       });
 
       titlebar.addEventListener('pointerup', () => { dragging = false; });
@@ -542,28 +560,51 @@ function initDock() {
   const dockEl = document.getElementById('dock');
   if (!dockItems.length) return;
 
-  // Magnification (desktop only)
-  dockItems.forEach((item, idx) => {
-    item.addEventListener('mouseenter', () => {
-      if (window.innerWidth <= 768) return;
-      dockItems.forEach((it, i) => {
-        it.classList.remove('mag-1', 'mag-2');
-        const d = Math.abs(i - idx);
-        if (d === 1) it.classList.add('mag-1');
-        if (d === 2) it.classList.add('mag-2');
-      });
-      if (dockEl) dockEl.classList.add('island-expanded');
-    });
+  // Dock Magnification — distance-based fisheye (macOS style)
+  const BASE_SCALE = 1;
+  const MAX_SCALE = 1.55;    // max scale when cursor is directly on icon
+  const MAX_Y = -12;         // max upward lift (px)
+  const RANGE = 150;         // radius of influence (px)
 
-    item.addEventListener('mouseleave', () => {
-      if (dockEl) dockEl.classList.remove('island-expanded');
-    });
-  });
+  function applyFisheye(clientX) {
+    if (window.innerWidth <= 768) return;
+    dockItems.forEach((item) => {
+      const icon = item.querySelector('.dock-item-icon, .di-icon');
+      if (!icon) return;
+      const rect = icon.getBoundingClientRect();
+      const iconCenterX = rect.left + rect.width / 2;
+      const dist = Math.abs(clientX - iconCenterX);
 
-  dockEl?.addEventListener('mouseleave', () => {
-    dockItems.forEach(it => it.classList.remove('mag-1', 'mag-2'));
-    dockEl.classList.remove('island-expanded');
-  });
+      // Cosine falloff: smooth from 1 at center to 0 at RANGE
+      const t = Math.max(0, 1 - dist / RANGE);
+      const eased = (1 - Math.cos(t * Math.PI)) / 2;
+
+      const scale = BASE_SCALE + (MAX_SCALE - BASE_SCALE) * eased;
+      const yShift = MAX_Y * eased;
+
+      item.style.setProperty('--dock-scale', scale.toFixed(3));
+      item.style.setProperty('--dock-y', yShift.toFixed(1) + 'px');
+    });
+  }
+
+  function resetFisheye() {
+    dockItems.forEach((item) => {
+      item.style.setProperty('--dock-scale', '1');
+      item.style.setProperty('--dock-y', '0px');
+      item.classList.remove('mag-1', 'mag-2');
+    });
+  }
+
+  if (dockEl) {
+    dockEl.addEventListener('mousemove', (e) => {
+      applyFisheye(e.clientX);
+      dockEl.classList.add('island-expanded');
+    });
+    dockEl.addEventListener('mouseleave', () => {
+      resetFisheye();
+      dockEl.classList.remove('island-expanded');
+    });
+  }
 
   // Click / Touch actions
   dockItems.forEach(item => {
@@ -640,7 +681,21 @@ function initDock() {
         if (isMobile) {
           win.classList.add('open-mobile');
         } else {
-          win.style.animation = 'windowAppear 450ms cubic-bezier(0.32,0.72,0,1) both';
+          // Use genie restore if window was minimized, else opening effect
+          if (win.dataset.wasMinimized === 'true') {
+            delete win.dataset.wasMinimized;
+            win.classList.add('restoring');
+            win.addEventListener('animationend', function onRestoreEnd() {
+              win.removeEventListener('animationend', onRestoreEnd);
+              win.classList.remove('restoring');
+            }, { once: true });
+          } else {
+            win.classList.add('opening');
+            win.addEventListener('animationend', function onOpenEnd() {
+              win.removeEventListener('animationend', onOpenEnd);
+              win.classList.remove('opening');
+            }, { once: true });
+          }
         }
         item.classList.add('open', 'active');
         bringToFront(win);
@@ -711,14 +766,14 @@ function initPortfolio() {
 
 // ── 6. PROJECT MODAL ──────────────────────────
 function openProjectModal(project) {
-  const modal  = document.getElementById('projectModal');
+  const modal = document.getElementById('projectModal');
   if (!modal || !project) return;
   document.getElementById('modal-title').textContent = project.title;
-  document.getElementById('modal-desc').textContent  = project.desc;
-  document.getElementById('modal-img').src           = project.thumb;
-  document.getElementById('modal-img').alt           = project.title;
-  document.getElementById('modal-link').href         = project.link;
-  document.getElementById('modal-tags').innerHTML    = project.tagsLabel.map(t => `<span class="project-tag">${t}</span>`).join('');
+  document.getElementById('modal-desc').textContent = project.desc;
+  document.getElementById('modal-img').src = project.thumb;
+  document.getElementById('modal-img').alt = project.title;
+  document.getElementById('modal-link').href = project.link;
+  document.getElementById('modal-tags').innerHTML = project.tagsLabel.map(t => `<span class="project-tag">${t}</span>`).join('');
   modal.classList.add('active');
   document.body.style.overflow = 'hidden';
 }
@@ -730,8 +785,8 @@ function closeProjectModal() {
 }
 
 function initProjectModal() {
-  const closeBtn  = document.getElementById('projectModalClose');
-  const backdrop  = document.getElementById('projectModalBackdrop');
+  const closeBtn = document.getElementById('projectModalClose');
+  const backdrop = document.getElementById('projectModalBackdrop');
   if (closeBtn) closeBtn.addEventListener('click', closeProjectModal);
   if (backdrop) backdrop.addEventListener('click', closeProjectModal);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeProjectModal(); });
@@ -739,7 +794,7 @@ function initProjectModal() {
 
 // ── 7. EXPERIENCE RENDER ─────────────────────
 function initExperience() {
-  const list   = document.querySelector('.notes-list');
+  const list = document.querySelector('.notes-list');
   const detail = document.getElementById('exp-detail');
   if (!list || !detail) return;
 
@@ -821,7 +876,7 @@ function initCertificate() {
   // Lightbox
   function openLightbox(idx) {
     const lightbox = document.getElementById('lightbox');
-    const img      = document.getElementById('lightboxImg');
+    const img = document.getElementById('lightboxImg');
     if (!lightbox || !img) return;
     currentIdx = idx;
     img.src = visibleCerts[idx].src;
@@ -843,13 +898,13 @@ function initCertificate() {
   }
 
   const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxPrev  = document.getElementById('lightboxPrev');
-  const lightboxNext  = document.getElementById('lightboxNext');
-  const lightbox      = document.getElementById('lightbox');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  const lightbox = document.getElementById('lightbox');
 
   if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
-  if (lightboxPrev)  lightboxPrev.addEventListener('click', () => nextCert(-1));
-  if (lightboxNext)  lightboxNext.addEventListener('click', () => nextCert(1));
+  if (lightboxPrev) lightboxPrev.addEventListener('click', () => nextCert(-1));
+  if (lightboxNext) lightboxNext.addEventListener('click', () => nextCert(1));
   if (lightbox) lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
 
   document.addEventListener('keydown', e => {
@@ -903,11 +958,11 @@ function setActiveNav() {
 
 // ── 12. SUBPAGE LIGHTBOX (certificate.html) ─
 function initSubpageLightbox() {
-  const lightbox  = document.getElementById('lightbox');
-  const img       = document.getElementById('lightboxImg');
-  const closeBtn  = document.getElementById('lightboxClose');
-  const prevBtn   = document.getElementById('lightboxPrev');
-  const nextBtn   = document.getElementById('lightboxNext');
+  const lightbox = document.getElementById('lightbox');
+  const img = document.getElementById('lightboxImg');
+  const closeBtn = document.getElementById('lightboxClose');
+  const prevBtn = document.getElementById('lightboxPrev');
+  const nextBtn = document.getElementById('lightboxNext');
   if (!lightbox) return;
 
   let currentIdx = 0;
@@ -946,14 +1001,14 @@ function initSubpageLightbox() {
   });
 
   if (closeBtn) closeBtn.addEventListener('click', close);
-  if (prevBtn)  prevBtn.addEventListener('click', () => navigate(-1));
-  if (nextBtn)  nextBtn.addEventListener('click', () => navigate(1));
+  if (prevBtn) prevBtn.addEventListener('click', () => navigate(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => navigate(1));
   lightbox.addEventListener('click', e => { if (e.target === lightbox) close(); });
   document.addEventListener('keydown', e => {
     if (!lightbox.classList.contains('active')) return;
-    if (e.key === 'Escape')      close();
-    if (e.key === 'ArrowLeft')   navigate(-1);
-    if (e.key === 'ArrowRight')  navigate(1);
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') navigate(-1);
+    if (e.key === 'ArrowRight') navigate(1);
   });
 }
 
@@ -974,7 +1029,7 @@ function initThree() {
   renderer.setClearColor(0x000000, 0);
   container.appendChild(renderer.domElement);
 
-  const scene  = new THREE.Scene();
+  const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   camera.position.set(0, 0, 5);
 
